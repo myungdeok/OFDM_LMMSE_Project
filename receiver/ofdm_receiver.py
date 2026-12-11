@@ -2,25 +2,24 @@
 ofdm_receiver.py - MÁY THU OFDM: BỎ CP, FFT, TÁCH PILOT VÀ DỮ LIỆU
 ====================================================================
 
-Làm ngược lại máy phát:
-  1. Bỏ CP     : vứt cp_len mẫu đầu (chứa phần tiếng vọng của ký hiệu trước).
-  2. FFT       : N mẫu thời gian -> N giá trị trên N sóng mang con, Y[k].
-  3. Tách ra   : Y tại vị trí pilot (để ước lượng kênh) và Y tại vị trí dữ liệu
-                 (để cân bằng rồi giải điều chế).
+Làm ngược máy phát:
+  1) Bỏ cp_len mẫu đầu (đoạn CP, nơi chứa phần ISI do tiếng vọng).
+  2) FFT unitary để quay về miền tần số: được Y[k] trên N sóng mang con.
+     Khi CP đủ dài:   Y[k] = H[k] X[k] + N[k]   (mỗi sóng mang con 1 phép nhân)
+  3) Tách các sóng mang con pilot (để ước lượng kênh) và dữ liệu (để cân bằng).
 """
 
 import numpy as np
 
 
 def ofdm_demodulate(rx: np.ndarray, cp_len: int, n_fft: int) -> np.ndarray:
-    """
-    rx: mảng (B, cp_len + n_fft) tín hiệu thu ở miền thời gian.
-    Trả về Y: mảng (B, n_fft) ở miền tần số.
-    """
-    no_cp = rx[:, cp_len:cp_len + n_fft]           # bước 1: bỏ CP
-    return np.fft.fft(no_cp, axis=1, norm="ortho")  # bước 2: FFT unitary
+    """rx: (B, cp_len + n_fft) miền thời gian  ->  Y: (B, n_fft) miền tần số."""
+    # Bỏ đoạn CP ở đầu, giữ đúng n_fft mẫu của ký hiệu
+    no_cp = rx[:, cp_len:cp_len + n_fft]
+    # FFT unitary (cặp với IFFT unitary ở máy phát)
+    return np.fft.fft(no_cp, axis=1, norm="ortho")
 
 
 def split_pilots_data(Y: np.ndarray, pilot_idx: np.ndarray, data_idx: np.ndarray):
-    """Bước 3: trả về (Y tại pilot, Y tại dữ liệu)."""
+    """Trả về (Y tại các pilot, Y tại các sóng mang dữ liệu)."""
     return Y[:, pilot_idx], Y[:, data_idx]
