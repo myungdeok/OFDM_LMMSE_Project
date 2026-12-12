@@ -42,20 +42,20 @@ class Receiver:
     """Mô tả một bộ thu: biết kênh bằng cách nào và dùng bộ cân bằng nào."""
 
     key: str          # tên ngắn, dùng làm tên cột trong file CSV
-    label: str        # tên hiển thị trên đồ thị
+    label: str        # tên hiển thị trên đồ thị (tiếng Anh)
     estimator: str    # biết kênh bằng cách nào: "perfect" | "ls" | "lmmse" | "none"
     equalizer: str    # "lmmse" (có bỏ bias) | "lmmse_biased" | "zf" | "none"
 
 
 RECEIVERS = [
     # --- So sánh chính: ảnh hưởng của cách ƯỚC LƯỢNG KÊNH (cùng bộ cân bằng LMMSE) ---
-    Receiver("perfect_lmmse", "Biết kênh hoàn hảo + cân bằng LMMSE", "perfect", "lmmse"),
-    Receiver("ls_lmmse", "Ước lượng LS + cân bằng LMMSE", "ls", "lmmse"),
-    Receiver("lmmse_lmmse", "Ước lượng LMMSE + cân bằng LMMSE", "lmmse", "lmmse"),
+    Receiver("perfect_lmmse", "Perfect CSI + LMMSE equalizer", "perfect", "lmmse"),
+    Receiver("ls_lmmse", "LS estimation + LMMSE equalizer", "ls", "lmmse"),
+    Receiver("lmmse_lmmse", "LMMSE estimation + LMMSE equalizer", "lmmse", "lmmse"),
     # --- So sánh phụ: các BỘ CÂN BẰNG khi biết kênh ---
-    Receiver("perfect_zf", "Biết kênh hoàn hảo + cân bằng ZF", "perfect", "zf"),
-    Receiver("perfect_lmmse_biased", "Biết kênh + LMMSE KHÔNG bỏ bias", "perfect", "lmmse_biased"),
-    Receiver("no_eq", "Không cân bằng", "none", "none"),
+    Receiver("perfect_zf", "Perfect CSI + ZF equalizer", "perfect", "zf"),
+    Receiver("perfect_lmmse_biased", "Perfect CSI + biased LMMSE (no bias removal)", "perfect", "lmmse_biased"),
+    Receiver("no_eq", "No equalization", "none", "none"),
 ]
 
 

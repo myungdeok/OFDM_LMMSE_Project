@@ -2,7 +2,7 @@
 
 Mô phỏng hệ thống **OFDM** dùng **bộ lọc LMMSE** trên **kênh Rayleigh nhiều đường**, điều chế **64-QAM**, đánh giá chất lượng bằng **BER/SER** theo SNR. Hệ thống là SISO (1 anten phát, 1 anten thu).
 
-Bản này gộp hai bản code của nhóm (xem mục cuối). Mọi file đều có chú thích tiếng Việt chi tiết: đầu file giải thích khối đó làm gì và tại sao, từng đoạn code nhỏ có comment ngay phía trên.
+Bản này gộp hai bản code của nhóm (xem mục cuối). Mọi file đều có chú thích tiếng Việt chi tiết: đầu file giải thích khối đó làm gì và tại sao, từng đoạn code nhỏ có comment ngay phía trên. Riêng chữ trên các hình kết quả (tiêu đề, trục, chú giải) viết bằng tiếng Anh để đưa thẳng vào báo cáo.
 
 ## Cài đặt và chạy
 

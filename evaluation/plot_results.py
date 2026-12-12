@@ -130,17 +130,17 @@ def _error_rate_plot(results, receivers, metric, out_path):
 
     fig, ax = plt.subplots(figsize=(7.5, 5))
     # Đường lý thuyết: Rayleigh (nét đứt đen) và AWGN (chấm xám) để thấy fading làm hại bao nhiêu
-    ax.semilogy(fine, [ray(s) for s in fine], "k--", lw=1.3, label="Lý thuyết Rayleigh (biết kênh)")
+    ax.semilogy(fine, [ray(s) for s in fine], "k--", lw=1.3, label="Theory, Rayleigh (perfect CSI)")
     ax.semilogy(fine, [awgn(10 ** (s / 10)) for s in fine], ":", color="#555", lw=1.3,
-                label="Lý thuyết AWGN (không fading)")
+                label="Theory, AWGN (no fading)")
     # Điểm mô phỏng kênh AWGN tham chiếu (phải nằm trên đường chấm)
     aw = np.array([getattr(r["awgn"], metric) for r in results])
-    ax.semilogy(snrs, np.where(aw > 0, aw, np.nan), "+", color="#555", ms=8, label="AWGN mô phỏng")
+    ax.semilogy(snrs, np.where(aw > 0, aw, np.nan), "+", color="#555", ms=8, label="Simulation, AWGN")
     # Ba bộ thu chính
     for k in MAIN:
         ax.semilogy(snrs, _metric(results, k, metric), lw=1.5, ms=5, label=labels[k], **STYLE[k])
     ax.set(xlabel=SNR_LABEL, ylabel=metric.upper(), ylim=(1e-5, 1),
-           title=f"{metric.upper()} của OFDM 64-QAM qua kênh Rayleigh")
+           title=f"{metric.upper()} of 64-QAM OFDM over a Rayleigh channel")
     _finish(fig, [ax], out_path)
 
 
@@ -160,14 +160,14 @@ def plot_zf_vs_lmmse(results, receivers, out_dir):
     for k in ["no_eq", "perfect_zf", "perfect_lmmse", "perfect_lmmse_biased"]:
         ls = "--" if k == "perfect_lmmse" else "-"
         a1.semilogy(snrs, _metric(results, k, "ber"), ls=ls, lw=1.5, ms=5, label=labels[k], **STYLE[k])
-    a1.set(xlabel=SNR_LABEL, ylabel="BER", ylim=(1e-5, 1), title="BER các bộ cân bằng (biết kênh)")
+    a1.set(xlabel=SNR_LABEL, ylabel="BER", ylim=(1e-5, 1), title="BER of the equalizers (perfect CSI)")
 
     # --- MSE: ZF, LMMSE và đường lý thuyết của LMMSE ---
-    a2.semilogy(snrs, _metric(results, "perfect_zf", "mse"), lw=1.5, ms=5, label="MSE đầu ra ZF", **STYLE["perfect_zf"])
-    a2.semilogy(snrs, _metric(results, "perfect_lmmse", "mse"), lw=0, ms=6, label="MSE đầu ra LMMSE (mô phỏng)",
+    a2.semilogy(snrs, _metric(results, "perfect_zf", "mse"), lw=1.5, ms=5, label="ZF output MSE", **STYLE["perfect_zf"])
+    a2.semilogy(snrs, _metric(results, "perfect_lmmse", "mse"), lw=0, ms=6, label="LMMSE output MSE (simulation)",
                 **STYLE["perfect_lmmse"])
-    a2.semilogy(snrs, [theory.mse_lmmse_rayleigh(s) for s in snrs], "k--", lw=1.2, label="MSE LMMSE lý thuyết")
-    a2.set(xlabel=SNR_LABEL, ylabel="E|X_hat - X|^2", title="MSE sau cân bằng (biết kênh)")
+    a2.semilogy(snrs, [theory.mse_lmmse_rayleigh(s) for s in snrs], "k--", lw=1.2, label="LMMSE output MSE (theory)")
+    a2.set(xlabel=SNR_LABEL, ylabel="E|X_hat - X|^2", title="MSE after equalization (perfect CSI)")
     _finish(fig, [a1, a2], os.path.join(out_dir, "ZF_vs_LMMSE.png"))
 
 
@@ -175,11 +175,11 @@ def plot_channel_estimation_mse(results, out_dir):
     """Sai số ước lượng kênh E|H_hat - H|^2: điểm = mô phỏng, đường = lý thuyết."""
     snrs = _snrs(results)
     fig, ax = plt.subplots(figsize=(7.5, 4.6))
-    for k, est, name in [("ls_lmmse", "ls", "LS (+ nội suy tuyến tính)"), ("lmmse_lmmse", "lmmse", "LMMSE")]:
-        ax.semilogy(snrs, [r[f"ch_mse_{est}"] for r in results], lw=0, ms=6, label=f"{name} - mô phỏng", **STYLE[k])
+    for k, est, name in [("ls_lmmse", "ls", "LS (+ linear interpolation)"), ("lmmse_lmmse", "lmmse", "LMMSE")]:
+        ax.semilogy(snrs, [r[f"ch_mse_{est}"] for r in results], lw=0, ms=6, label=f"{name}, simulation", **STYLE[k])
         ax.semilogy(snrs, [r[f"ch_mse_{est}_theory"] for r in results], "-", lw=1.2, color=STYLE[k]["color"],
-                    label=f"{name} - lý thuyết")
-    ax.set(xlabel=SNR_LABEL, ylabel="E|H_hat - H|^2", title="Sai số ước lượng kênh")
+                    label=f"{name}, theory")
+    ax.set(xlabel=SNR_LABEL, ylabel="E|H_hat - H|^2", title="Channel estimation error")
     _finish(fig, [ax], os.path.join(out_dir, "MSE_vs_SNR.png"))
 
 
@@ -189,14 +189,14 @@ def plot_channel_estimation_mse(results, out_dir):
 def plot_constellation(Y_data, X_hat, snr_db, out_dir):
     """Chòm sao của các ký hiệu dữ liệu: (a) ngay sau FFT, (b) sau cân bằng."""
     fig, axs = plt.subplots(1, 2, figsize=(10, 4.8))
-    for ax, d, t in [(axs[0], Y_data, "(a) Sau FFT, chưa cân bằng"),
-                     (axs[1], X_hat, "(b) Sau cân bằng LMMSE (biết kênh, đã bỏ bias)")]:
+    for ax, d, t in [(axs[0], Y_data, "(a) After FFT, before equalization"),
+                     (axs[1], X_hat, "(b) After LMMSE equalization (perfect CSI, unbiased)")]:
         d = d.ravel()
         ax.plot(d.real, d.imag, ".", ms=1.5, alpha=0.5, color="#1f5fa8")
         ax.set_xlim(-2, 2); ax.set_ylim(-2, 2); ax.set_aspect("equal")
         ax.set(title=t, xlabel="I", ylabel="Q")
         ax.grid(True, ls=":", alpha=0.5)
-    fig.suptitle(f"Chòm sao 64-QAM tại SNR = {snr_db:g} dB")
+    fig.suptitle(f"64-QAM constellation at SNR = {snr_db:g} dB")
     fig.tight_layout()
     fig.savefig(os.path.join(out_dir, "constellation.png"), dpi=150)
     plt.close(fig)
@@ -206,13 +206,13 @@ def plot_channel_estimate_example(H_true, H_ls, H_lmmse, pilot_idx, snr_db, out_
     """|H[k]| thật so với ước lượng LS và LMMSE trên một ký hiệu OFDM có fading sâu."""
     k = np.arange(len(H_true))
     fig, ax = plt.subplots(figsize=(9, 4.3))
-    ax.plot(k, np.abs(H_true), "k-", lw=2, label="Kênh thật |H[k]|")
-    ax.plot(k, np.abs(H_ls), "-", lw=1.3, **STYLE["ls_lmmse"], ms=3, label="Ước lượng LS")
-    ax.plot(k, np.abs(H_lmmse), "-", lw=1.3, **STYLE["lmmse_lmmse"], ms=3, label="Ước lượng LMMSE")
+    ax.plot(k, np.abs(H_true), "k-", lw=2, label="True channel |H[k]|")
+    ax.plot(k, np.abs(H_ls), "-", lw=1.3, **STYLE["ls_lmmse"], ms=3, label="LS estimate")
+    ax.plot(k, np.abs(H_lmmse), "-", lw=1.3, **STYLE["lmmse_lmmse"], ms=3, label="LMMSE estimate")
     # Đánh dấu vị trí pilot ở đáy hình
-    ax.plot(pilot_idx, np.zeros(len(pilot_idx)), "|", color="#e08a1e", ms=14, mew=2, label="Vị trí pilot")
-    ax.set(xlabel="Chỉ số sóng mang con k", ylabel="|H[k]|",
-           title=f"Ví dụ ước lượng kênh trên 1 ký hiệu OFDM (SNR = {snr_db:g} dB)")
+    ax.plot(pilot_idx, np.zeros(len(pilot_idx)), "|", color="#e08a1e", ms=14, mew=2, label="Pilot positions")
+    ax.set(xlabel="Subcarrier index k", ylabel="|H[k]|",
+           title=f"Channel estimation example on one OFDM symbol (SNR = {snr_db:g} dB)")
     ax.set_ylim(bottom=-0.05)
     ax.grid(True, ls=":", alpha=0.5)
     ax.legend(fontsize=8.5, loc="upper right")
@@ -226,13 +226,13 @@ def plot_cp_experiment(results_by_cp, channel_len, out_dir):
     fig, ax = plt.subplots(figsize=(7.5, 5))
     colors = ["#d1495b", "#e08a1e", "#2a9d8f", "#1f5fa8", "#7a4fa3"]
     for (cp, res), c in zip(results_by_cp.items(), colors):
-        ok = "đủ dài" if cp >= channel_len - 1 else "quá ngắn"
+        ok = "long enough" if cp >= channel_len - 1 else "too short"
         ax.semilogy(_snrs(res), _metric(res, "perfect_lmmse", "ber"), "-o", ms=4, lw=1.5, color=c,
-                    label=f"CP = {cp} mẫu ({ok})")
+                    label=f"CP = {cp} sample{'' if cp == 1 else 's'} ({ok})")
     fine = np.linspace(0, 40, 81)
-    ax.semilogy(fine, [theory.ber_rayleigh(s) for s in fine], "k--", lw=1.2, label="Lý thuyết (không ISI)")
+    ax.semilogy(fine, [theory.ber_rayleigh(s) for s in fine], "k--", lw=1.2, label="Theory (no ISI)")
     ax.set(xlabel=SNR_LABEL, ylabel="BER", ylim=(1e-4, 1),
-           title=f"Ảnh hưởng của độ dài CP (kênh {channel_len} đường, cần CP ≥ {channel_len - 1})")
+           title=f"Effect of CP length ({channel_len}-tap channel, needs CP ≥ {channel_len - 1})")
     _finish(fig, [ax], os.path.join(out_dir, "CP_experiment.png"))
 
 
@@ -241,9 +241,9 @@ def plot_channel_profiles(results_by_profile, out_dir):
     n = len(results_by_profile)
     fig, axs = plt.subplots(1, n, figsize=(5 * n, 4.4), sharey=True)
     fine = np.linspace(0, 40, 81)
-    names = {"perfect_lmmse": "Biết kênh", "ls_lmmse": "Ước lượng LS", "lmmse_lmmse": "Ước lượng LMMSE"}
+    names = {"perfect_lmmse": "Perfect CSI", "ls_lmmse": "LS estimation", "lmmse_lmmse": "LMMSE estimation"}
     for ax, (label, res) in zip(axs, results_by_profile.items()):
-        ax.semilogy(fine, [theory.ber_rayleigh(s) for s in fine], "k--", lw=1.1, label="Lý thuyết")
+        ax.semilogy(fine, [theory.ber_rayleigh(s) for s in fine], "k--", lw=1.1, label="Theory")
         for k in MAIN:
             ax.semilogy(_snrs(res), _metric(res, k, "ber"), lw=1.4, ms=4, label=names[k], **STYLE[k])
         ax.set(xlabel=SNR_LABEL, title=label, ylim=(1e-4, 1))

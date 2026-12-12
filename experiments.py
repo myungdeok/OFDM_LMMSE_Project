@@ -56,9 +56,9 @@ def cp_experiment(cfg: SimConfig, verbose: bool = False) -> dict:
 
 # Ba kiểu kênh được so sánh: (nhãn hiển thị, kiểu PDP, số đường)
 PROFILES = [
-    ("Kênh 3 đường, công suất bằng nhau (mặc định)", "equal", 3),
-    ("Kênh 8 đường, công suất giảm dần", "exp", 8),
-    ("Kênh phẳng 1 đường", "flat", 1),
+    ("3 taps, equal power (default)", "equal", 3),
+    ("8 taps, exponential decay", "exp", 8),
+    ("Flat fading (1 tap)", "flat", 1),
 ]
 
 
