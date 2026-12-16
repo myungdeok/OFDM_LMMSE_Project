@@ -252,7 +252,7 @@ def test_rayleigh_ser_integral_matches_closed_form():
 # ---------------------------------------------------------------------- #
 def test_full_simulation_small_run():
     """Chạy nhỏ toàn hệ thống ở 20 dB: biết kênh bám lý thuyết, AWGN bám lý thuyết,
-    LMMSE tốt hơn LS, ZF trùng LMMSE bỏ bias, không cân bằng thì gần như đoán mò."""
+    ước lượng LMMSE tốt hơn LS nhưng không thể tốt hơn biết kênh hoàn hảo."""
     from dataclasses import replace
     from simulation import run_snr_point
     c = replace(SimConfig(), min_bits=1_500_000, max_bits=1_500_000, min_bit_errors=0)
@@ -261,5 +261,4 @@ def test_full_simulation_small_run():
     assert abs(k["perfect_lmmse"].ber / theory.ber_rayleigh(20) - 1) < 0.06
     assert abs(r["awgn"].ber / theory.ber_awgn(100) - 1) < 0.06
     assert k["lmmse_lmmse"].ber < k["ls_lmmse"].ber
-    assert k["perfect_zf"].bit_errors == k["perfect_lmmse"].bit_errors
-    assert k["no_eq"].ber > 0.4
+    assert k["perfect_lmmse"].ber < k["lmmse_lmmse"].ber

@@ -86,7 +86,7 @@ def apply_multipath(tx: np.ndarray, h: np.ndarray) -> np.ndarray:
         sau để mô phỏng ĐÚNG hiện tượng vật lý (không cắt bỏ cho tiện).
       - Nếu CP >= L - 1: phần tràn chỉ rơi vào CP, máy thu bỏ CP là hết ISI.
         Nếu CP ngắn hơn: phần tràn lấn vào dữ liệu -> có lỗi dù không có nhiễu
-        (xem thí nghiệm CP trong experiments.py).
+        (xem test_short_cp_breaks_Y_equals_HX trong tests/).
     """
     B, Ns = tx.shape
     L = h.shape[1]

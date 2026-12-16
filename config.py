@@ -60,15 +60,6 @@ class SimConfig:
     seed: int = 2026                 # Hạt giống ngẫu nhiên: chạy lại lần nào cũng ra đúng kết quả cũ
 
     # ------------------------------------------------------------------ #
-    # 5. Tham số cho các thí nghiệm phụ (experiments.py) và hình minh họa
-    # ------------------------------------------------------------------ #
-    exp_snr_db: tuple = (0, 5, 10, 15, 20, 25, 30, 35, 40)  # Dải SNR thưa hơn cho thí nghiệm phụ
-    exp_bits_per_point: int = 600_000                       # Số bit cố định cho mỗi điểm của thí nghiệm phụ
-    cp_values: tuple = (0, 1, 2, 16)                        # Các độ dài CP được thử trong thí nghiệm CP
-    demo_snr_db: float = 25.0                               # SNR dùng để vẽ chòm sao minh họa
-    demo_est_snr_db: float = 15.0                           # SNR dùng để vẽ ví dụ ước lượng kênh
-
-    # ------------------------------------------------------------------ #
     # Các đại lượng suy ra từ tham số ở trên (không cần sửa)
     # ------------------------------------------------------------------ #
     @property
@@ -103,13 +94,10 @@ class SimConfig:
         """Số đường thực sự của kênh (L). Kênh phẳng có L = 1."""
         return len(self.pdp)
 
-    def check(self, allow_isi: bool = False) -> None:
-        """
-        Kiểm tra cấu hình hợp lệ trước khi chạy.
-        allow_isi=True dùng cho thí nghiệm CP, nơi ta CỐ TÌNH cho CP ngắn để thấy ISI.
-        """
+    def check(self) -> None:
+        """Kiểm tra cấu hình hợp lệ trước khi chạy."""
         # CP phải dài hơn phần "tiếng vọng" của kênh (L - 1 mẫu), nếu không sẽ có ISI
-        if not allow_isi and self.cp_len < self.channel_len - 1:
+        if self.cp_len < self.channel_len - 1:
             raise ValueError("CP phải dài ít nhất (số đường - 1) mẫu, nếu không sẽ có ISI.")
         # Pilot phải rải đều trên N sóng mang con
         if self.n_fft % self.pilot_spacing != 0:

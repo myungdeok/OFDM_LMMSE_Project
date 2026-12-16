@@ -5,10 +5,6 @@ lmmse.py - BỘ CÂN BẰNG (EQUALIZER) TRÊN TỪNG SÓNG MANG CON
 Sau FFT, mỗi sóng mang con chỉ còn một phép nhân:   Y[k] = H[k] X[k] + N[k].
 Bộ cân bằng "1 tap" nhân Y[k] với một hệ số G[k] để lấy lại X[k]:  X_hat = G Y.
 
-0) Không cân bằng (G = 1)
-       Dùng làm mốc so sánh: chòm sao bị kênh xoay pha và co giãn lung tung,
-       BER gần 0.5 dù SNR cao => cho thấy cân bằng là BẮT BUỘC.
-
 1) ZF (Zero Forcing - ép kênh về 0):     G = 1 / H
        X_hat = X + N / H
    Gỡ hoàn toàn kênh, nhưng khi |H| rất nhỏ (fading sâu) thì N/H rất lớn:
@@ -32,15 +28,10 @@ Bộ cân bằng "1 tap" nhân Y[k] với một hệ số G[k] để lấy lại
         * MSE đầu ra nhỏ hơn (quan trọng nếu sau đó có giải mã kênh),
         * bước ƯỚC LƯỢNG KÊNH bằng LMMSE (xem channel_estimation.py) - chính
           bước này làm BER khác biệt rõ rệt so với LS.
-   Còn nếu KHÔNG bỏ bias thì BER tăng thêm vài phần trăm (xem kết quả mô phỏng).
+   Còn nếu KHÔNG bỏ bias thì BER tăng thêm vài phần trăm.
 """
 
 import numpy as np
-
-
-def no_equalize(Y: np.ndarray) -> np.ndarray:
-    """Không cân bằng: trả nguyên tín hiệu thu (dùng làm mốc so sánh)."""
-    return Y.copy()
 
 
 def zf_equalize(Y: np.ndarray, H: np.ndarray) -> np.ndarray:
