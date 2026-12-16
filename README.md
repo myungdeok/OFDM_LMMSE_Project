@@ -13,7 +13,7 @@ python main.py --quick    # chạy nhanh để thử
 python -m pytest -q       # kiểm tra từng khối (20 test)
 ```
 
-Cần Python 3.9 trở lên. Kết quả (2 file CSV và 2 hình BER, SER) được lưu trong thư mục `results/`.
+Cần Python 3.9 trở lên. Kết quả (2 file CSV và 1 hình BER, SER của LMMSE) được lưu trong thư mục `results/`.
 
 ## Cấu trúc thư mục
 
@@ -40,7 +40,7 @@ OFDM_LMMSE_Project/
 ├── evaluation/                   # ĐÁNH GIÁ
 │   ├── ber_ser.py                #   Đếm lỗi, tính BER / SER
 │   ├── theory.py                 #   Công thức lý thuyết để kiểm chứng
-│   └── plot_results.py           #   Lưu CSV và vẽ 2 hình BER, SER
+│   └── plot_results.py           #   Lưu CSV và vẽ hình BER, SER của LMMSE
 │
 ├── tests/test_system.py          # Kiểm tra từng khối
 ├── results/                      # Kết quả sinh ra khi chạy main.py
@@ -87,8 +87,8 @@ Tất cả dùng chung một tín hiệu thu ở mỗi lượt (cùng bit, cùng
 
 | File | Nội dung |
 |---|---|
-| `BER_vs_SNR.png`, `SER_vs_SNR.png` | lý thuyết Rayleigh và AWGN, 3 cách biết kênh, kênh AWGN tham chiếu |
-| `ber_results.csv`, `ser_results.csv` | số liệu của 2 hình trên, kèm cột lý thuyết |
+| `BER_SER_LMMSE.png` | BER và SER theo SNR của bộ thu chính (ước lượng LMMSE + cân bằng LMMSE) |
+| `ber_results.csv`, `ser_results.csv` | số liệu BER, SER của cả 3 bộ thu, kèm cột lý thuyết |
 
 ## Kết quả chính (lần chạy mặc định)
 

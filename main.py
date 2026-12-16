@@ -10,7 +10,7 @@ Cách chạy:
     python main.py            # chạy đầy đủ
     python main.py --quick    # chạy nhanh để thử (ít bit hơn, kết quả nhiễu hơn)
 
-Kết quả (2 file CSV + 2 hình BER, SER) được lưu trong thư mục results/.
+Kết quả (2 file CSV + 1 hình BER, SER của LMMSE) được lưu trong thư mục results/.
 """
 
 import argparse
@@ -38,7 +38,7 @@ def print_summary(results):
 
 
 def main():
-    """Chạy mô phỏng -> in bảng -> lưu số liệu -> vẽ 2 hình BER, SER."""
+    """Chạy mô phỏng -> in bảng -> lưu số liệu -> vẽ hình BER, SER của LMMSE."""
     # --- Đọc tùy chọn dòng lệnh ---
     parser = argparse.ArgumentParser(description="Mô phỏng OFDM 64-QAM + LMMSE trên kênh Rayleigh")
     parser.add_argument("--quick", action="store_true", help="chạy nhanh với ít bit hơn")
@@ -61,7 +61,7 @@ def main():
     # --- 2. Lưu số liệu và vẽ hình ---
     os.makedirs(RESULTS_DIR, exist_ok=True)
     plot_results.save_csv(results, RECEIVERS, RESULTS_DIR)
-    plot_results.plot_ber_ser(results, RECEIVERS, RESULTS_DIR)
+    plot_results.plot_ber_ser(results, RESULTS_DIR)
 
     print(f"\nXong sau {time.time() - t0:.0f} giây. Đã lưu kết quả vào {RESULTS_DIR}")
 

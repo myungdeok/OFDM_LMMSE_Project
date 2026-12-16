@@ -8,8 +8,7 @@ Tạo ra trong thư mục results/:
     ber_results.csv, ser_results.csv   (kèm cột lý thuyết để đối chiếu)
 
   Hình
-    BER_vs_SNR.png   BER theo SNR: lý thuyết + 3 cách biết kênh + kênh AWGN tham chiếu
-    SER_vs_SNR.png   SER theo SNR: tương tự
+    BER_SER_LMMSE.png  BER và SER theo SNR của bộ thu chính (ước lượng LMMSE + cân bằng LMMSE)
 """
 
 import csv
@@ -21,12 +20,6 @@ import matplotlib.pyplot as plt
 
 from evaluation import theory
 
-# Màu và ký hiệu cố định cho từng bộ thu, để mọi hình nhìn thống nhất
-STYLE = {
-    "perfect_lmmse": dict(color="#1f5fa8", marker="o"),
-    "ls_lmmse": dict(color="#d1495b", marker="s"),
-    "lmmse_lmmse": dict(color="#2a9d8f", marker="^"),
-}
 SNR_LABEL = "SNR = Es/N0 (dB)"
 
 
@@ -42,16 +35,6 @@ def _metric(results, key, metric):
     """Lấy một đại lượng (ber hoặc ser) của một bộ thu qua mọi mức SNR."""
     vals = np.array([getattr(r["counters"][key], metric) for r in results])
     return np.where(vals > 0, vals, np.nan)        # 0 lỗi thì không vẽ được trên trục log
-
-
-def _finish(fig, ax_list, path):
-    """Kẻ lưới, chú giải, lưu file và đóng hình (giải phóng bộ nhớ)."""
-    for ax in ax_list:
-        ax.grid(True, which="both", ls=":", alpha=0.5)
-        ax.legend(fontsize=8.5, loc="lower left")
-    fig.tight_layout()
-    fig.savefig(path, dpi=150)
-    plt.close(fig)
 
 
 def _save_csv(path, header, rows):
@@ -81,32 +64,22 @@ def save_csv(results, receivers, out_dir):
 
 
 # ---------------------------------------------------------------------- #
-# Hình BER và SER
+# Hình BER và SER của bộ thu LMMSE
 # ---------------------------------------------------------------------- #
-def _error_rate_plot(results, receivers, metric, out_path):
-    """Vẽ BER hoặc SER theo SNR cho 3 bộ thu, kèm lý thuyết và kênh AWGN tham chiếu."""
+def plot_ber_ser(results, out_dir, key="lmmse_lmmse"):
+    """Vẽ BER và SER của bộ thu chính (ước lượng LMMSE + cân bằng LMMSE) trên cùng một hình."""
     snrs = _snrs(results)
-    fine = np.linspace(snrs.min(), snrs.max(), 81)          # lưới mịn để vẽ đường lý thuyết trơn
-    ray = theory.ber_rayleigh if metric == "ber" else theory.ser_rayleigh
-    awgn = theory.ber_awgn if metric == "ber" else theory.ser_awgn
-
     fig, ax = plt.subplots(figsize=(7.5, 5))
-    # Đường lý thuyết: Rayleigh (nét đứt đen) và AWGN (chấm xám) để thấy fading làm hại bao nhiêu
-    ax.semilogy(fine, [ray(s) for s in fine], "k--", lw=1.3, label="Theory, Rayleigh (perfect CSI)")
-    ax.semilogy(fine, [awgn(10 ** (s / 10)) for s in fine], ":", color="#555", lw=1.3,
-                label="Theory, AWGN (no fading)")
-    # Điểm mô phỏng kênh AWGN tham chiếu (phải nằm trên đường chấm)
-    aw = np.array([getattr(r["awgn"], metric) for r in results])
-    ax.semilogy(snrs, np.where(aw > 0, aw, np.nan), "+", color="#555", ms=8, label="Simulation, AWGN")
-    # Ba bộ thu: biết kênh hoàn hảo, ước lượng LS, ước lượng LMMSE
-    for rc in receivers:
-        ax.semilogy(snrs, _metric(results, rc.key, metric), lw=1.5, ms=5, label=rc.label, **STYLE[rc.key])
-    ax.set(xlabel=SNR_LABEL, ylabel=metric.upper(), ylim=(1e-5, 1),
-           title=f"{metric.upper()} of 64-QAM OFDM over a Rayleigh channel")
-    _finish(fig, [ax], out_path)
-
-
-def plot_ber_ser(results, receivers, out_dir):
-    """Vẽ 2 hình BER_vs_SNR.png và SER_vs_SNR.png."""
-    _error_rate_plot(results, receivers, "ber", os.path.join(out_dir, "BER_vs_SNR.png"))
-    _error_rate_plot(results, receivers, "ser", os.path.join(out_dir, "SER_vs_SNR.png"))
+    ax.semilogy(snrs, _metric(results, key, "ber"), "-o", color="#1f3fbf", lw=2, ms=7,
+                mfc="none", mew=2, label="Bit Error Rate (BER)")
+    ax.semilogy(snrs, _metric(results, key, "ser"), "--s", color="#d62728", lw=2, ms=7,
+                mfc="none", mew=2, label="Symbol Error Rate (SER)")
+    ax.set(xlabel=SNR_LABEL, ylabel="BER / SER", xlim=(snrs.min() - 0.8, snrs.max() + 0.8),
+           title="64-QAM OFDM over a 3-tap Rayleigh channel (LMMSE estimation + LMMSE equalizer)")
+    ax.set_xticks(snrs[::2] if len(snrs) > 11 else snrs)
+    ax.title.set_fontsize(11)
+    ax.grid(True, which="both", ls=":", alpha=0.5)
+    ax.legend(fontsize=10, loc="upper right")
+    fig.tight_layout()
+    fig.savefig(os.path.join(out_dir, "BER_SER_LMMSE.png"), dpi=150)
+    plt.close(fig)
