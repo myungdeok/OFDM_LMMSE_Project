@@ -2,7 +2,7 @@ import numpy as np
 
 from config import SimConfig
 from transmitter.generate_bits import generate_bits
-from transmitter.ofdm_transmitter import map_to_subcarriers, ofdm_modulate
+from transmitter.ofdm_modulate import map_to_subcarriers, ofdm_modulate
 from transmitter.qam64_modulate import modulate_64qam
 
 

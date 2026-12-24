@@ -26,7 +26,7 @@ OFDM_LMMSE_Project/
 │   ├── transmitter.py            #   transmit(): ghép toàn bộ các bước phát
 │   ├── generate_bits.py          #   1. Sinh bit ngẫu nhiên
 │   ├── qam64_modulate.py         #   2. ĐIỀU CHẾ 64-QAM: 6 bit → 1 ký hiệu
-│   └── ofdm_transmitter.py       #   3. Đặt dữ liệu + pilot lên sóng mang con, IFFT, thêm CP
+│   └── ofdm_modulate.py          #   3. Đặt dữ liệu + pilot lên sóng mang con, IFFT, thêm CP
 │
 ├── channel/                      # KÊNH TRUYỀN
 │   ├── rayleigh.py               #   Kênh Rayleigh đa đường
@@ -34,7 +34,7 @@ OFDM_LMMSE_Project/
 │
 ├── receiver/                     # MÁY THU
 │   ├── receiver.py               #   receive(): ghép toàn bộ các bước thu
-│   ├── ofdm_receiver.py          #   1. Bỏ CP, FFT, tách pilot và dữ liệu
+│   ├── ofdm_demodulate.py        #   1. Bỏ CP, FFT, tách pilot và dữ liệu
 │   ├── channel_estimation.py     #   2. Ước lượng kênh từ pilot: LS và LMMSE
 │   ├── lmmse_equalizer.py        #   3. Cân bằng LMMSE
 │   └── qam64_demodulate.py       #   4. GIẢI ĐIỀU CHẾ 64-QAM: 1 ký hiệu → 6 bit

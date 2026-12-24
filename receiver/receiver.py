@@ -5,7 +5,7 @@ from config import SimConfig
 from receiver.channel_estimation import (estimation_error_variance, linear_interp_matrix,
                                          lmmse_estimate, lmmse_matrix, ls_estimate)
 from receiver.lmmse_equalizer import lmmse_equalize_unbiased
-from receiver.ofdm_receiver import ofdm_demodulate, split_pilots_data
+from receiver.ofdm_demodulate import ofdm_demodulate, split_pilots_data
 from receiver.qam64_demodulate import demodulate_64qam
 
 
