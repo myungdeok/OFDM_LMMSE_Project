@@ -1,40 +1,29 @@
-"""
-ber_ser.py - ĐẾM LỖI VÀ TÍNH BER, SER
-=======================================
-
-BER (Bit Error Rate)    = số bit sai / tổng số bit đã truyền
-SER (Symbol Error Rate) = số ký hiệu sai / tổng số ký hiệu đã truyền
-    (một ký hiệu 64-QAM sai dù chỉ 1 trong 6 bit sai cũng tính là 1 ký hiệu lỗi)
-
-Monte Carlo cộng dồn số lỗi qua rất nhiều lượt truyền, nên ta dùng một lớp nhỏ
-giữ các bộ đếm, mỗi lượt gọi update() để cộng thêm.
-"""
-
 from dataclasses import dataclass
 import numpy as np
+
+from qam64_table import BITS_PER_SYMBOL
 
 
 @dataclass
 class ErrorCounter:
-    """Bộ đếm lỗi của MỘT bộ thu, cộng dồn qua mọi lượt truyền ở một mức SNR."""
+    """Bộ đếm lỗi của một bộ thu, cộng dồn qua mọi lượt truyền ở một mức SNR."""
 
-    bit_errors: int = 0         # tổng số bit sai
-    bits: int = 0               # tổng số bit đã truyền
-    symbol_errors: int = 0      # tổng số ký hiệu sai
-    symbols: int = 0            # tổng số ký hiệu đã truyền
+    bit_errors: int = 0
+    bits: int = 0
+    symbol_errors: int = 0
+    symbols: int = 0
 
-    def update(self, tx_bits, rx_bits, tx_sym_idx, rx_sym_idx):
-        """Cộng thêm kết quả của một lượt truyền."""
-        # So từng bit: chỗ nào khác nhau là một bit lỗi
-        self.bit_errors += int(np.count_nonzero(tx_bits != rx_bits))
-        self.bits += tx_bits.size
-        # So số thứ tự điểm chòm sao (0..63): khác nhau là một ký hiệu lỗi
-        self.symbol_errors += int(np.count_nonzero(tx_sym_idx != rx_sym_idx))
-        self.symbols += tx_sym_idx.size
+    def update(self, tx_bits: np.ndarray, rx_bits: np.ndarray) -> None:
+        """Cộng thêm một lượt truyền. Ký hiệu 64-QAM bị lỗi nếu sai ít nhất 1 trong 6 bit."""
+        wrong = (tx_bits != rx_bits).reshape(-1, BITS_PER_SYMBOL)
+        self.bit_errors += int(np.count_nonzero(wrong))
+        self.bits += wrong.size
+        self.symbol_errors += int(np.count_nonzero(wrong.any(axis=1)))
+        self.symbols += wrong.shape[0]
 
     @property
     def ber(self) -> float:
-        """Tỉ lệ lỗi bit (nan nếu chưa truyền bit nào)."""
+        """Tỉ lệ lỗi bit."""
         return self.bit_errors / self.bits if self.bits else float("nan")
 
     @property
